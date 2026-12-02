@@ -1,0 +1,266 @@
+{
+  "provenance": {
+    "api": "IBGE API de dados agregados (SIDRA)",
+    "versions": [
+      {
+        "version": "v2",
+        "contract": "legacy-values",
+        "baseUrl": "https://apisidra.ibge.gov.br/values",
+        "source": "API-DOCS.md#legacy-values-contract"
+      },
+      {
+        "version": "v3",
+        "baseUrl": "https://servicodados.ibge.gov.br/api/v3",
+        "officialDocumentation": "https://servicodados.ibge.gov.br/api/docs/agregados?versao=3"
+      }
+    ],
+    "officialDocumentation": [
+      "https://servicodados.ibge.gov.br/api/docs/agregados?versao=3"
+    ],
+    "serviceBases": [
+      "https://apisidra.ibge.gov.br/values",
+      "https://servicodados.ibge.gov.br/api/v3"
+    ],
+    "localReference": "API-DOCS.md",
+    "inventoryBasis": "Legacy v2 Values route verified with a public GET sample; v3 route families follow the versioned official documentation excerpts. No complete OpenAPI file was available.",
+    "checkedAt": "2026-12-02",
+    "limitation": "The legacy v2 Values API returns 200 for the documented sample, but its full formal specification is not locally captured. The separate servicodados v2 route family returned 404 in earlier probes and is not used. The official v3 documentation page returned HTTP 503 during direct retrieval; indexed excerpts confirm selected v3 semantics, but exhaustive operation coverage remains unverified."
+  },
+  "coverageStatus": "provisional",
+  "requiredCallableOperationCoverage": {
+    "mapped": 9,
+    "implemented": 9,
+    "percentage": 100,
+    "completenessVerifiedAgainstFullOfficialSpecification": false,
+    "note": "100% refers only to the route families currently included in this reviewed inventory, not a verified exhaustive enumeration of the upstream API."
+  },
+  "exclusions": [
+    {
+      "apiVersion": "v2",
+      "capabilities": [
+        "aggregate catalogue",
+        "metadata",
+        "period discovery",
+        "locality discovery"
+      ],
+      "reason": "The legacy /values service contract returns table values; no equivalent operations are represented by this compatibility route."
+    }
+  ],
+  "operations": [
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados",
+      "operationId": "listAggregates",
+      "toolName": "ibge_list_aggregates",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {},
+        "query": {},
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of survey groups, each containing aggregate IDs and names",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/metadados",
+      "operationId": "getAggregateMetadata",
+      "toolName": "ibge_get_aggregate_metadata",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string"
+        },
+        "query": {},
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "aggregate metadata object including variables, classifications, periodicity, and territorial levels",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/periodos",
+      "operationId": "getAggregatePeriods",
+      "toolName": "ibge_get_aggregate_periods",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string"
+        },
+        "query": {},
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of period objects",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/localidades/{nivel}",
+      "operationId": "getAggregateLocalities",
+      "toolName": "ibge_get_aggregate_localities",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string",
+          "level": "geographic level such as N1 or N6"
+        },
+        "query": {},
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of locality objects",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/periodos/{periodos}/variaveis",
+      "operationId": "getVariablesByPeriods",
+      "toolName": "ibge_get_variables_by_periods",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string",
+          "periods": "negative recent count or one or more YYYYMM values separated by |"
+        },
+        "query": {
+          "localities": "localidades selector (for example BR or N6[3550308])",
+          "classification": "classificacao selector as documented by IBGE",
+          "view": "OLAP or flat"
+        },
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of variable result objects containing variable metadata and result groups",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/periodos/{periodos}/variaveis/{variavel}",
+      "operationId": "getVariableByPeriods",
+      "toolName": "ibge_get_variable_by_periods",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string",
+          "periods": "negative recent count or one or more YYYYMM values separated by |",
+          "variableIds": "one or more numeric variable IDs separated by |, or the v3 allxp selector"
+        },
+        "query": {
+          "localities": "localidades selector (for example BR or N6[3550308])",
+          "classification": "classificacao selector as documented by IBGE",
+          "view": "OLAP or flat"
+        },
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of variable result objects containing variable metadata and result groups",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/variaveis",
+      "operationId": "getRecentVariables",
+      "toolName": "ibge_get_recent_variables",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string"
+        },
+        "query": {
+          "localities": "localidades selector (for example BR or N6[3550308])",
+          "classification": "classificacao selector as documented by IBGE",
+          "view": "OLAP or flat"
+        },
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of variable result objects containing variable metadata and result groups",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v3",
+      "basePath": "/api/v3",
+      "method": "GET",
+      "path": "/agregados/{agregado}/variaveis/{variavel}",
+      "operationId": "getRecentVariable",
+      "toolName": "ibge_get_recent_variable",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric string",
+          "variableIds": "one or more numeric variable IDs separated by |, or the v3 allxp selector"
+        },
+        "query": {
+          "localities": "localidades selector (for example BR or N6[3550308])",
+          "classification": "classificacao selector as documented by IBGE",
+          "view": "OLAP or flat"
+        },
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array of variable result objects containing variable metadata and result groups",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    },
+    {
+      "apiVersion": "v2",
+      "apiContract": "legacy-values",
+      "basePath": "/values",
+      "method": "GET",
+      "path": "/t/{aggregateId}/n{level}/{localities}/v/{variableIds}/p/{periods}[/c{classificationId}/{categoryIds}]",
+      "operationId": "getLegacyValues",
+      "toolName": "ibge_v2_get_values",
+      "classification": "read-only",
+      "permissions": "Public upstream GET; MCP transport authentication still applies for HTTP.",
+      "requestSchema": {
+        "path": {
+          "aggregateId": "numeric SIDRA table ID",
+          "level": "geographic level such as N1 or N6",
+          "localities": "all or comma-delimited numeric locality IDs",
+          "variableIds": "all or comma-delimited numeric variable IDs",
+          "periods": "all, first, last, last N, or one numeric period code",
+          "classificationId": "optional numeric classification ID",
+          "categoryIds": "optional comma-delimited numeric categories; required with classificationId"
+        },
+        "query": {},
+        "body": null,
+        "requestHeaders": null
+      },
+      "responseSchema": "array with a header object (NC, NN, MC, MN, DnC/DnN) followed by SIDRA value rows (V and dimension codes/names)",
+      "implementationStatus": "implemented",
+      "testMapping": "tests/ibge-sidra.test.js; tests/server.integration.test.js"
+    }
+  ]
+}

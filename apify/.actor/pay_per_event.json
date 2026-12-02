@@ -1,0 +1,22 @@
+{
+  "tool-request": {
+    "eventTitle": "Default MCP tool request",
+    "eventDescription": "One successful tools/call request not assigned a tool-specific billing event.",
+    "eventPriceUsd": 0.01
+  },
+  "ibge-read": {
+    "eventTitle": "IBGE SIDRA read",
+    "eventDescription": "One successful call to a public read-only IBGE SIDRA tool.",
+    "eventPriceUsd": 0.02
+  },
+  "resource-request": {
+    "eventTitle": "MCP resource request",
+    "eventDescription": "One successful resources/read request proxied to the upstream MCP server.",
+    "eventPriceUsd": 0.005
+  },
+  "prompt-request": {
+    "eventTitle": "MCP prompt request",
+    "eventDescription": "One successful prompts/get request proxied to the upstream MCP server.",
+    "eventPriceUsd": 0.005
+  }
+}
